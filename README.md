@@ -1,16 +1,16 @@
 # k6 Go Demo
 
-Go로 만든 간단한 더미 웹 서버와 k6 부하테스트 예제입니다. REST API와 WebSocket을 둘 다 테스트할 수 있습니다.
+A small Go web server for practicing k6 load tests. It includes REST endpoints, a simple WebSocket echo endpoint, and a lightweight P2P signaling endpoint for PvP-style experiments.
 
-## 서버 실행
+## Run The Server
 
 ```bash
 go run ./cmd/server
 ```
 
-브라우저에서 `http://localhost:8080`을 열면 더미 페이지가 보입니다.
+Open `http://localhost:8080` in a browser to use the dummy page.
 
-## 엔드포인트
+## Endpoints
 
 - `GET /healthz`
 - `GET /api/hello?name=k6`
@@ -19,35 +19,64 @@ go run ./cmd/server
 - `GET /api/slow?ms=250`
 - `GET /metrics`
 - `GET /ws`
+- `GET /signal?room=demo&peer=alice`
 
-## k6 REST 테스트
+## REST Load Test
 
 ```bash
 k6 run k6/rest.js
 ```
 
-홈서버나 다른 주소를 대상으로 실행할 때:
+Run against another server:
 
 ```bash
 k6 run -e BASE_URL=http://your-server:8080 k6/rest.js
 ```
 
-## k6 WebSocket 테스트
+## WebSocket Echo Load Test
 
 ```bash
 k6 run k6/websocket.js
 ```
 
-홈서버나 다른 주소를 대상으로 실행할 때:
+Run against another server:
 
 ```bash
 k6 run -e WS_URL=ws://your-server:8080/ws k6/websocket.js
 ```
 
-## Docker 배포
+## P2P Signaling Load Test
+
+```bash
+k6 run k6/signaling.js
+```
+
+Run against another server:
+
+```bash
+k6 run -e SIGNAL_URL=ws://your-server:8080/signal k6/signaling.js
+```
+
+The `/signal` endpoint relays JSON messages between peers in the same room. It is intentionally small and only meant for testing signaling-like traffic such as WebRTC `offer`, `answer`, `candidate`, or PvP input messages.
+
+Example message:
+
+```json
+{
+  "type": "candidate",
+  "to": "peer-b",
+  "data": {
+    "candidate": "dummy-candidate"
+  }
+}
+```
+
+If `to` is omitted, the server broadcasts to every other peer in the same room.
+
+## Docker Deploy
 
 ```bash
 docker compose up -d --build
 ```
 
-홈서버에서 방화벽 또는 리버스 프록시를 쓰는 경우 `8080` 포트를 열거나 프록시 대상에 `http://127.0.0.1:8080`을 지정하면 됩니다. HTTPS 뒤에 붙이면 WebSocket 주소는 `wss://도메인/ws`를 사용하세요.
+For a home server, expose port `8080` directly or point your reverse proxy to `http://127.0.0.1:8080`. If the app is behind HTTPS, use `wss://your-domain/ws` and `wss://your-domain/signal`.

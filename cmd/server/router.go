@@ -9,6 +9,7 @@ import (
 var startedAt = time.Now()
 var requestCount uint64
 var wsConnections int64
+var signalHub = newSignalingHub()
 
 func newRouter() http.Handler {
 	mux := http.NewServeMux()
@@ -19,6 +20,7 @@ func newRouter() http.Handler {
 	mux.HandleFunc("/api/slow", withMetrics(slowHandler))
 	mux.HandleFunc("/metrics", withMetrics(metricsHandler))
 	mux.HandleFunc("/ws", wsHandler)
+	mux.HandleFunc("/signal", signalHandler)
 	return mux
 }
 

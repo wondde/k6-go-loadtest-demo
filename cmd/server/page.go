@@ -9,7 +9,7 @@ const indexHTML = `<!doctype html>
   <style>
     :root { color-scheme: light dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body { margin: 0; background: #f4f6f8; color: #17202a; }
-    main { max-width: 920px; margin: 0 auto; padding: 48px 20px; }
+    main { max-width: 1040px; margin: 0 auto; padding: 48px 20px; }
     header { margin-bottom: 28px; }
     h1 { font-size: clamp(2rem, 5vw, 4rem); margin: 0 0 12px; letter-spacing: 0; }
     p { line-height: 1.65; color: #44515f; }
@@ -48,6 +48,11 @@ const indexHTML = `<!doctype html>
         <p>Use <code>/metrics</code> to check request count and active WebSocket connections.</p>
         <button onclick="callMetrics()">Check Metrics</button>
       </div>
+      <div class="card">
+        <h2>P2P Signal</h2>
+        <p>Open <code>/signal?room=demo&peer=browser</code> and relay JSON messages to peers in the same room.</p>
+        <button onclick="callSignal()">Call Signal</button>
+      </div>
     </section>
     <h2>Result</h2>
     <pre id="output">Click a button to test.</pre>
@@ -71,6 +76,24 @@ const indexHTML = `<!doctype html>
         socket.close();
       };
       socket.onerror = () => output.textContent = "WebSocket error";
+    }
+    function callSignal() {
+      const scheme = location.protocol === "https:" ? "wss" : "ws";
+      const peer = "browser-" + Math.floor(Math.random() * 10000);
+      const socket = new WebSocket(scheme + "://" + location.host + "/signal?room=demo&peer=" + peer);
+      const messages = [];
+      socket.onopen = () => {
+        socket.send(JSON.stringify({ type: "input", data: { x: 12, y: 8 } }));
+      };
+      socket.onmessage = event => {
+        messages.push(JSON.parse(event.data));
+        output.textContent = JSON.stringify(messages, null, 2);
+      };
+      socket.onerror = () => output.textContent = "Signal WebSocket error";
+      socket.onclose = () => {
+        if (messages.length === 0) output.textContent = "Signal socket closed";
+      };
+      setTimeout(() => socket.close(), 3000);
     }
   </script>
 </body>

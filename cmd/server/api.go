@@ -101,6 +101,8 @@ func metricsHandler(w http.ResponseWriter, r *http.Request) {
 		"uptimeSeconds": int(time.Since(startedAt).Seconds()),
 		"httpRequests":  atomic.LoadUint64(&requestCount),
 		"wsConnections": atomic.LoadInt64(&wsConnections),
+		"signalRooms":   signalHub.roomCount(),
+		"signalPeers":   signalHub.peerCount(),
 	})
 }
 
