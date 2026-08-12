@@ -25,7 +25,10 @@ export default function () {
   const items = http.get(`${BASE_URL}/api/items`);
   check(items, {
     'items status is 200': (r) => r.status === 200,
-    'items returns list': (r) => Array.isArray(r.json()) && r.json().length === 10,
+    'items returns list': (r) => {
+      const body = r.json();
+      return Array.isArray(body) && body.length === 10;
+    },
   });
 
   const created = http.post(
